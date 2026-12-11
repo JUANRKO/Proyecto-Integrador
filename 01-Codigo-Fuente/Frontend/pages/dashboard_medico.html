@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Médico — Hospital de Clínicas</title>
+    <link rel="stylesheet" href="../css/dashboard_medico.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <img src="../images/logo.jpg" alt="Logo" class="sidebar-logo">
+        <div>
+            <span class="sidebar-title">Hospital de Clínicas</span>
+            <span class="sidebar-role">🧑‍⚕️ Médico</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <p class="nav-section-label">Principal</p>
+        <ul>
+            <li class="nav-item active" data-section="dashboard" onclick="mostrarSeccion('dashboard',this)">
+                <span class="nav-icon">📊</span> Panel de Control
+            </li>
+        </ul>
+
+        <p class="nav-section-label">Mi Trabajo</p>
+        <ul>
+            <li class="nav-item" data-section="fichas" onclick="mostrarSeccion('fichas',this)">
+                <span class="nav-icon">📋</span> Mis Fichas del Día
+                <span class="nav-badge" id="badgeFichas"></span>
+            </li>
+            <li class="nav-item" data-section="pacientes" onclick="mostrarSeccion('pacientes',this)">
+                <span class="nav-icon">👥</span> Mis Pacientes
+            </li>
+        </ul>
+
+        <p class="nav-section-label">Mi Perfil</p>
+        <ul>
+            <li class="nav-item" data-section="agenda" onclick="mostrarSeccion('agenda',this)">
+                <span class="nav-icon">📅</span> Mi Agenda
+                <span class="nav-badge" id="badgeAgenda"></span>
+            </li>
+            <li class="nav-item" data-section="especialidades" onclick="mostrarSeccion('especialidades',this)">
+                <span class="nav-icon">🏷️</span> Mis Especialidades
+                <span class="nav-badge" id="badgeEsp"></span>
+            </li>
+            <li class="nav-item" data-section="horarios" onclick="mostrarSeccion('horarios',this)">
+                <span class="nav-icon">🕐</span> Mis Horarios
+            </li>
+            <li class="nav-item" data-section="notificaciones" onclick="mostrarSeccion('notificaciones',this)">
+                <span class="nav-icon">🔔</span> Notificaciones
+                <span class="nav-badge" id="badgeNoti"></span>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="user-avatar" id="userAvatar">M</div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Médico</span>
+                <span class="user-email" id="userEmail">—</span>
+                <span class="user-tag">Médico</span>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="cerrarSesion()">⏻ Salir</button>
+    </div>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="main" id="mainContent">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+            <div>
+                <h1 class="page-title" id="pageTitle">Panel de Control</h1>
+                <p class="page-date" id="pageDate"></p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-medico" id="topbarEspecialidad"></div>
+            <span class="topbar-status"><span class="status-dot"></span> En línea</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: DASHBOARD
+    ══════════════════════════════════════ -->
+    <section class="section active" id="sec-dashboard">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card" style="--accent:#2DD4BF">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-label">Fichas Hoy</span>
+                    <span class="stat-value" id="statFichas">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#60A5FA">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-label">En Espera</span>
+                    <span class="stat-value" id="statEspera">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#A78BFA">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-label">Atendidos</span>
+                    <span class="stat-value" id="statAtendidos">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#F472B6">
+                <div class="stat-icon">🪑</div>
+                <div class="stat-info">
+                    <span class="stat-label">Cupos Restantes</span>
+                    <span class="stat-value" id="statCupos">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- Próximos pacientes -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Próximos Pacientes</h2>
+                    <button class="btn-link" onclick="mostrarSeccion('fichas', document.querySelector('[data-section=fichas]'))">
+                        Ver todos →
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Turno</th><th>Paciente</th><th>Especialidad</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody id="bodyProximos">
+                        <tr><td colspan="5" class="table-loading">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mis especialidades aprobadas -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Mis Especialidades</h2>
+                    <button class="btn-link" onclick="mostrarSeccion('especialidades', document.querySelector('[data-section=especialidades]'))">
+                        Gestionar →
+                    </button>
+                </div>
+                <div id="bodyEspResumen" class="esp-resumen">
+                    <div class="table-loading">Cargando...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Notificaciones recientes -->
+        <div class="panel" style="margin-top:18px">
+            <div class="panel-header">
+                <h2 class="panel-title">🔔 Notificaciones Recientes</h2>
+                <button class="btn-link" onclick="mostrarSeccion('notificaciones', document.querySelector('[data-section=notificaciones]'))">
+                    Ver todas →
+                </button>
+            </div>
+            <ul class="noti-list" id="notiResumen">
+                <li class="noti-item noti-empty">Sin notificaciones nuevas</li>
+            </ul>
+        </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: MIS FICHAS DEL DÍA
+    ══════════════════════════════════════ -->
+    <section class="section" id="sec-fichas">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar paciente..."
+                   oninput="filtrarTabla(this,'tablaFichas')">
+            <!-- Selector de fecha -->
+            <select class="filter-select" id="filtroFechaFicha" onchange="cargarFichas()" style="min-width:170px;">
+                <option value="">📅 Cargando fechas...</option>
+            </select>
+            <select class="filter-select" id="filtroEstadoFicha" onchange="cargarFichas()">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_atencion">En atención</option>
+                <option value="completada">Completada</option>
+            </select>
+        </div>
+
+        <!-- Indicador de fecha activa -->
+        <div id="fichasFechaHeader" style="
+            padding: 8px 4px 12px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: none;
+        "></div>
+
+        <div class="panel">
+            <table class="data-table" id="tablaFichas">
+                <thead>
+                    <tr>
+                        <th>Turno</th>
+                        <th>Hora Est.</th>
+                        <th>Paciente</th>
+                        <th>CI</th>
+                        <th>Especialidad</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyFichas">
+                    <tr><td colspan="7" class="table-loading">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="modalAtender">
+        <div class="modal" style="max-width:680px;width:95%">
+            <div class="modal-header">
+                <div class="modal-header-info">
+                    <span class="modal-icon">🩺</span>
+                    <div>
+                        <h3 id="atenderNombrePaciente">Atender paciente</h3>
+                        <p class="modal-subtitle" id="atenderSubtitulo">Turno —</p>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="cerrarModal('modalAtender')">✕</button>
+            </div>
+            <div class="modal-body" style="max-height:70vh;overflow-y:auto">
+                <div class="field-group">
+                    <label class="field-label" for="atenderMotivo">Motivo de consulta <span class="field-required">*</span></label>
+                    <textarea class="field-input" id="atenderMotivo" rows="2" maxlength="2000"
+                              placeholder="¿Por qué viene el paciente?"></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="atenderSintomas">Síntomas <span class="field-required">*</span></label>
+                    <textarea class="field-input" id="atenderSintomas" rows="2" maxlength="4000"
+                              placeholder="Síntomas observados..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="atenderDiagnostico">Diagnóstico <span class="field-required">*</span></label>
+                    <textarea class="field-input" id="atenderDiagnostico" rows="2" maxlength="4000"
+                              placeholder="Conclusión médica..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="atenderTratamiento">Tratamiento</label>
+                    <textarea class="field-input" id="atenderTratamiento" rows="2" maxlength="4000"
+                              placeholder="Indicaciones de tratamiento..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="atenderObservaciones">Observaciones</label>
+                    <textarea class="field-input" id="atenderObservaciones" rows="2" maxlength="4000"
+                              placeholder="Notas adicionales..."></textarea>
+                </div>
+
+                <label class="field-group" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px">
+                    <input type="checkbox" id="toggleReceta" onchange="toggleSeccionReceta(this.checked)">
+                    <span class="field-label" style="margin:0">💊 ¿Requiere receta?</span>
+                </label>
+                <div id="seccionReceta" style="display:none">
+                    <div class="field-group">
+                        <label class="field-label" for="atenderIndicacionesReceta">Indicaciones generales</label>
+                        <textarea class="field-input" id="atenderIndicacionesReceta" rows="2" maxlength="4000"
+                                  placeholder="Instrucciones generales de la receta..."></textarea>
+                    </div>
+                    <div id="listaItemsReceta"></div>
+                    <button type="button" class="btn-secondary" style="width:100%;margin:8px 0 16px"
+                            onclick="agregarItemReceta()">+ Agregar medicamento</button>
+                </div>
+
+                <label class="field-group" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px">
+                    <input type="checkbox" id="togglePosterior" onchange="toggleSeccionPosterior(this.checked)">
+                    <span class="field-label" style="margin:0">🔁 ¿Requiere atención posterior?</span>
+                </label>
+                <div id="seccionPosterior" style="display:none">
+                    <p class="field-hint" style="display:block;margin:0 0 8px">
+                        Selecciona una fecha dentro de los próximos 30 días en un día de atención registrado.
+                    </p>
+                    <div class="field-group">
+                        <label class="field-label" for="atenderFechaPosterior">Fecha de control <span class="field-required">*</span></label>
+                        <select class="field-input" id="atenderFechaPosterior">
+                            <option value="">Activa la opción para cargar fechas...</option>
+                        </select>
+                    </div>
+                    <p class="field-hint" id="msgFechasPosteriores"></p>
+                </div>
+                <p class="modal-msg" id="msgAtender"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarModal('modalAtender')">Cancelar</button>
+                <button class="btn-primary" id="btnGuardarConsulta" onclick="guardarConsulta()">✓ Completar atención</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: MIS PACIENTES
+    ══════════════════════════════════════ -->
+    <section class="section" id="sec-pacientes">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar por nombre o CI..."
+                   oninput="filtrarTabla(this,'tablaPacientes')">
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaPacientes">
+                <thead>
+                    <tr>
+                        <th>CI</th>
+                        <th>Nombre completo</th>
+                        <th>Teléfono</th>
+                        <th>Última atención</th>
+                        <th>Total fichas</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyPacientes">
+                    <tr><td colspan="6" class="table-loading">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal historial paciente -->
+        <div class="modal-overlay" id="modalHistorial">
+            <div class="modal modal-lg">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">📁</span>
+                        <div>
+                            <h3 id="historialNombre">Historial del Paciente</h3>
+                            <p class="modal-subtitle" id="historialCI"></p>
+                        </div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalHistorial')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Fecha</th><th>Especialidad</th><th>Turno</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody id="bodyHistorial">
+                            <tr><td colspan="4" class="table-loading">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top:20px">
+                        <h4 style="margin:0 0 10px;color:var(--navy)">Consultas médicas y recetas</h4>
+                        <div id="bodyConsultasClinicas">
+                            <p class="table-loading">Cargando...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalHistorial')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: MIS ESPECIALIDADES
+    ══════════════════════════════════════ -->
+    <section class="section" id="sec-especialidades">
+
+        <div class="esp-grid">
+
+            <!-- Aprobadas -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">✅ Especialidades Aprobadas</h2>
+                </div>
+                <div id="bodyEspAprobadas" class="esp-cards">
+                    <div class="table-loading">Cargando...</div>
+                </div>
+            </div>
+
+            <!-- Solicitudes -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">📝 Mis Solicitudes</h2>
+                    <button class="btn-primary btn-sm" onclick="abrirModal('modalSolicitarEsp')">
+                        + Solicitar
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Especialidad</th><th>Fecha</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody id="bodySolicitudesEsp">
+                        <tr><td colspan="3" class="table-loading">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- Modal solicitar especialidad -->
+        <div class="modal-overlay" id="modalSolicitarEsp">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">🏷️</span>
+                        <div>
+                            <h3>Solicitar Especialidad</h3>
+                            <p class="modal-subtitle">El admin revisará y aprobará tu solicitud</p>
+                        </div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalSolicitarEsp')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="field-group">
+                        <label class="field-label">Especialidad <span class="field-required">*</span></label>
+                        <select class="field-input" id="selectEspSolicitar">
+                            <option value="">Selecciona una especialidad...</option>
+                        </select>
+                        <span class="field-hint">Solo se muestran especialidades activas disponibles</span>
+                    </div>
+                    <p class="modal-msg" id="msgSolicitarEsp"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalSolicitarEsp')">Cancelar</button>
+                    <button class="btn-primary" onclick="solicitarEspecialidad()">Enviar Solicitud</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: MI AGENDA
+    ══════════════════════════════════════ -->
+    <section class="section" id="sec-agenda">
+        <!-- Banner alerta: agendas pendientes de cupos en 7 días -->
+        <div id="bannerCuposPendientes" class="agenda-alert-banner" style="display:none">
+            <span class="agenda-alert-icon">⚠️</span>
+            <div class="agenda-alert-body">
+                <strong>Agendas pendientes de cupos</strong>
+                <span id="bannerCuposDetalle">Tienes agendas próximas sin cupos definidos.</span>
+            </div>
+        </div>
+
+        <!-- Info del contrato activo -->
+        <div id="contratoInfoMedico" class="contrato-info-medico" style="display:none">
+            <span class="contrato-info-icon">📋</span>
+            <div class="contrato-info-body">
+                <span id="contratoInfoTexto">Contrato activo</span>
+            </div>
+        </div>
+
+        <div class="section-toolbar" style="margin-top:12px">
+            <select class="filter-select" id="filtroEstadoAgenda" onchange="cargarAgendasContrato()">
+                <option value="">Todos los estados</option>
+                <option value="pendiente_cupos">Pendiente de cupos</option>
+                <option value="pendiente">Enviadas al admin</option>
+                <option value="aprobada">Aprobadas</option>
+                <option value="rechazada">Rechazadas</option>
+                <option value="vencida">Vencidas</option>
+            </select>
+        </div>
+
+        <div class="panel">
+            <table class="data-table" id="tablaAgendas">
+                <thead>
+                    <tr>
+                        <th>Fecha</th><th>Horario</th>
+                        <th>Especialidad</th><th>Cupos</th>
+                        <th>Estado</th><th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyAgendas">
+                    <tr><td colspan="6" class="table-loading">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal ingresar cupos -->
+        <div class="modal-overlay" id="modalIngresarCupos">
+            <div class="modal modal-sm">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">📝</span>
+                        <div>
+                            <h3>Ingresar Cupos</h3>
+                            <p class="modal-subtitle" id="cuposModalFecha">—</p>
+                        </div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalIngresarCupos')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div style="background:var(--surface-secondary,#f8fafc);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:0.83rem;color:var(--text-muted)">
+                        <strong style="color:var(--text)">Horario del contrato:</strong>
+                        <span id="cuposModalHorario">—</span>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">¿Cuántos cupos atenderás? <span class="field-required">*</span></label>
+                        <input class="field-input" type="number" id="cuposInput"
+                               min="1" max="100" placeholder="Ej: 8">
+                        <span class="field-hint">El administrador revisará y aprobará tu solicitud.</span>
+                    </div>
+                    <p class="modal-msg" id="msgCupos"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalIngresarCupos')">Cancelar</button>
+                    <button class="btn-primary" id="btnEnviarCupos" onclick="enviarCupos()">📤 Enviar al Admin</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal motivo rechazo -->
+        <div class="modal-overlay" id="modalMotivo">
+            <div class="modal modal-sm">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">❌</span>
+                        <div><h3>Motivo de Rechazo</h3></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalMotivo')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p id="textoMotivo" style="font-size:0.9rem;line-height:1.7;color:var(--text)"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalMotivo')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="section" id="sec-horarios">
+        <div class="section-toolbar">
+            <span style="font-size:0.8rem;color:var(--text-muted)">
+                📋 Horarios asignados por el administrador
+            </span>
+        </div>
+
+        <div class="panel">
+            <div class="horarios-readonly-info">
+                ℹ️ Tus horarios de atención son definidos por el administrador del sistema.
+                Si necesitas cambios, comunícate con el administrador.
+            </div>
+            <table class="data-table" id="tablaHorarios">
+                <thead>
+                    <tr>
+                        <th>Día</th>
+                        <th>Hora Inicio</th>
+                        <th>Hora Fin</th>
+                        <th>Duración</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyHorarios">
+                    <tr><td colspan="4" class="table-loading">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN: NOTIFICACIONES
+    ══════════════════════════════════════ -->
+    <section class="section" id="sec-notificaciones">
+        <div class="section-toolbar">
+            <button class="btn-secondary" onclick="marcarTodasLeidas()">✓ Marcar todas como leídas</button>
+        </div>
+        <div class="panel">
+            <ul class="noti-list noti-list-full" id="bodyNotificaciones">
+                <li class="noti-item noti-empty">Cargando...</li>
+            </ul>
+        </div>
+    </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════
+     MODAL CONFIRMACIÓN GENÉRICO
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalConfirm">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3 id="confirmTitle">¿Confirmar?</h3>
+            <button class="modal-close" onclick="cerrarModal('modalConfirm')">✕</button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmMsg" style="font-size:.9rem;color:var(--text-muted);line-height:1.6"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="cerrarModal('modalConfirm')">Cancelar</button>
+            <button class="btn-primary" id="confirmBtn">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="../js/dashboard_medico.js"></script>
+</body>
+</html>

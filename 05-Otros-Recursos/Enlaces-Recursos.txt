@@ -1,0 +1,11 @@
+LINK DE JIRA:
+https://tumiribarrionuevoj.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog?sprintCompleted=&atlOrigin=eyJpIjoiNTFlOWFmM2MzZTUyNDE4YjljMmM5YmIyYjA4NDRmNTEiLCJwIjoiaiJ9
+
+
+LINK DE ASANA:
+https://app.asana.com/1/1219795992453053/project/1219797943857365/timeline/1219798297902163
+
+
+
+LINK DE GIT HUB:
+https://github.com/JUANRKO/Proyecto-Integrador.git

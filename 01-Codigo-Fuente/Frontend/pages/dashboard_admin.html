@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Hospital de Clínicas</title>
+    <link rel="stylesheet" href="../css/dashboard_admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <img src="../images/logo.jpg" alt="Logo" class="sidebar-logo">
+        <div>
+            <span class="sidebar-title">Hospital de Clínicas</span>
+            <span class="sidebar-role">🧑‍💼 Admin</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <p class="nav-section-label">Principal</p>
+        <ul>
+            <li class="nav-item active" data-section="dashboard" onclick="mostrarSeccion('dashboard',this)">
+                <span class="nav-icon">📊</span> Panel de Control
+            </li>
+        </ul>
+        <p class="nav-section-label">Gestión</p>
+        <ul>
+            <li class="nav-item" data-section="medicos" onclick="mostrarSeccion('medicos',this)">
+                <span class="nav-icon">🧑‍⚕️</span> Médicos
+            </li>
+            <li class="nav-item" data-section="solicitudes_agenda" onclick="mostrarSeccion('solicitudes_agenda',this)">
+                <span class="nav-icon">📅</span> Solicitudes Agenda
+                <span class="nav-badge" id="badgeAgendas"></span>
+            </li>
+            <li class="nav-item" data-section="horarios_medicos" onclick="mostrarSeccion('horarios_medicos',this)">
+                <span class="nav-icon">🗓️</span> Horarios Médicos
+            </li>
+            <li class="nav-item" data-section="solicitudes_esp" onclick="mostrarSeccion('solicitudes_esp',this)">
+                <span class="nav-icon">📝</span> Solicitudes Especialidad
+                <span class="nav-badge" id="badgeSolicitudes"></span>
+            </li>
+            <li class="nav-item" data-section="pacientes" onclick="mostrarSeccion('pacientes',this)">
+                <span class="nav-icon">🏥</span> Pacientes
+            </li>
+            <li class="nav-item" data-section="fichas" onclick="mostrarSeccion('fichas',this)">
+                <span class="nav-icon">📋</span> Fichas del Día
+                <span class="nav-badge" id="badgeFichas"></span>
+            </li>
+        </ul>
+        <p class="nav-section-label">Sistema</p>
+        <ul>
+            <li class="nav-item" data-section="especialidades" onclick="mostrarSeccion('especialidades',this)">
+                <span class="nav-icon">🏷️</span> Especialidades
+            </li>
+            <li class="nav-item" data-section="bloqueados" onclick="mostrarSeccion('bloqueados',this)">
+                <span class="nav-icon">⚠️</span> Bloqueados
+                <span class="nav-badge" id="badgeBloqueados"></span>
+            </li>
+            <li class="nav-item" data-section="auditoria" onclick="mostrarSeccion('auditoria',this)">
+                <span class="nav-icon">📋</span> Auditoría
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <div class="user-info">
+                <span class="user-email" id="userEmail">admin</span>
+                <span class="user-tag">Admin</span>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="cerrarSesion()">⏻ Salir</button>
+    </div>
+</aside>
+
+<main class="main" id="mainContent">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+            <div>
+                <h1 class="page-title" id="pageTitle">Panel de Control</h1>
+                <p class="page-date" id="pageDate"></p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-status"><span class="status-dot"></span> Sistema activo</span>
+        </div>
+    </div>
+
+    <!-- ── DASHBOARD ─────────────────────────────────────── -->
+    <section class="section active" id="sec-dashboard">
+        <div class="stats-grid">
+            <div class="stat-card" style="--accent:#2DD4BF">
+                <div class="stat-icon">🧑‍⚕️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Médicos Activos</span>
+                    <span class="stat-value" id="statMedicos">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#60A5FA">
+                <div class="stat-icon">🏥</div>
+                <div class="stat-info">
+                    <span class="stat-label">Pacientes</span>
+                    <span class="stat-value" id="statPacientes">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#A78BFA">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-label">Fichas Hoy</span>
+                    <span class="stat-value" id="statFichas">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#F472B6">
+                <div class="stat-icon">🪑</div>
+                <div class="stat-info">
+                    <span class="stat-label">Cupos Disponibles</span>
+                    <span class="stat-value" id="statCupos">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#FB923C">
+                <div class="stat-icon">📝</div>
+                <div class="stat-info">
+                    <span class="stat-label">Solicitudes Pendientes</span>
+                    <span class="stat-value" id="statSolicitudes">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="alerts-bar" id="alertasBar"></div>
+
+        <div class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Actividad de Médicos Hoy</h2>
+                    <button class="btn-link" onclick="mostrarSeccion('auditoria',document.querySelector('[data-section=auditoria]'))">Ver auditoría →</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Médico</th><th>Especialidad</th><th>Fichas</th><th>Cupos rest.</th><th>Estado</th></tr></thead>
+                    <tbody id="bodyActividadMedicos"><tr><td colspan="5" class="table-loading">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Especialidades y Cupos</h2>
+                    <button class="btn-link" onclick="mostrarSeccion('especialidades',document.querySelector('[data-section=especialidades]'))">Ver todo →</button>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Especialidad</th><th>Médicos</th><th>Usados</th><th>Disponibles</th></tr></thead>
+                    <tbody id="bodyEspecialidadesResumen"><tr><td colspan="4" class="table-loading">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── MÉDICOS ────────────────────────────────────────── -->
+    <section class="section" id="sec-medicos">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar médico..." id="searchMedico"
+                   oninput="filtrarTarjetas(this.value)">
+            <select class="filter-select" id="filtroEspMedico" onchange="cargarMedicosTarjetas()">
+                <option value="">Todas las especialidades</option>
+            </select>
+            <div style="display:flex;gap:6px;margin-left:auto">
+                <button class="btn-secondary btn-sm" id="btnVistaTarjeta" onclick="cambiarVista('tarjeta')"
+                        title="Vista tarjetas">⊞</button>
+                <button class="btn-secondary btn-sm" id="btnVistaLista" onclick="cambiarVista('lista')"
+                        title="Vista lista">☰</button>
+            </div>
+            <button class="btn-primary" onclick="abrirModal('modalCrearMedico')">+ Crear Médico</button>
+        </div>
+
+        <!-- Vista tarjetas -->
+        <div id="vistaTarjetas" class="medicos-grid">
+            <div class="table-loading" style="grid-column:1/-1;padding:40px;text-align:center">Cargando...</div>
+        </div>
+
+        <!-- Vista lista -->
+        <div id="vistaLista" style="display:none">
+            <div class="panel">
+                <table class="data-table" id="tablaMedicos">
+                    <thead><tr><th>Nombre</th><th>Email</th><th>Especialidad(es)</th><th>Fichas hoy</th><th>Perfil</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody id="bodyMedicos"><tr><td colspan="7" class="table-loading">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ✅ SOLO queda el modal de CREAR médico aquí. El de detalle se eliminó (estaba duplicado). -->
+        <div class="modal-overlay" id="modalCrearMedico">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">🧑‍⚕️</span>
+                        <div><h3>Crear Médico</h3><p class="modal-subtitle">Se asignará una contraseña temporal</p></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalCrearMedico')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="field-group">
+                        <label class="field-label">Correo electrónico <span class="field-required">*</span></label>
+                        <input class="field-input" type="email" id="medicoEmail" placeholder="ejemplo@gmail.com">
+                        <span class="field-hint">Debe ser una dirección @gmail.com</span>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Contraseña temporal <span class="field-required">*</span></label>
+                        <div class="input-eye-wrap">
+                            <input class="field-input" type="password" id="medicoPassword" placeholder="Mín. 8 caracteres"
+                                   oninput="medirSeguridad(this.value,'medicoBar','medicoBarLabel')">
+                            <button type="button" class="btn-eye" onclick="toggleEye('medicoPassword',this)">👁</button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar" id="medicoBar"><div class="strength-fill"></div></div>
+                            <span class="strength-label" id="medicoBarLabel">—</span>
+                        </div>
+                        <span class="field-hint">El médico deberá cambiarla al completar su perfil</span>
+                    </div>
+                    <p class="modal-msg" id="msgCrearMedico"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalCrearMedico')">Cancelar</button>
+                    <button class="btn-primary" onclick="crearMedico()">Crear Médico</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── SOLICITUDES AGENDA ───────────────────────────────── -->
+    <section class="section" id="sec-solicitudes_agenda">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar médico o especialidad..."
+                   oninput="filtrarTabla(this,'tablaSolicitudesAgenda')">
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaSolicitudesAgenda">
+                <thead>
+                    <tr>
+                        <th>!</th>
+                        <th>Médico</th>
+                        <th>Especialidad</th>
+                        <th>Fecha y Turno</th>
+                        <th>Horario</th>
+                        <th>Cupos / Tiempo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="bodySolicitudesAgenda">
+                    <tr><td colspan="8" class="table-loading">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── SOLICITUDES ESPECIALIDAD ───────────────────────── -->
+    <section class="section" id="sec-solicitudes_esp">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar por médico o especialidad..." oninput="filtrarTabla(this,'tablaSolEsp')">
+            <select class="filter-select" id="filtroEstadoSol" onchange="cargarSolicitudesEsp()">
+                <option value="">Todos los estados</option>
+                <option value="pendiente" selected>Pendientes</option>
+                <option value="aprobada">Aprobadas</option>
+                <option value="rechazada">Rechazadas</option>
+            </select>
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaSolEsp">
+                <thead>
+                    <tr><th>Médico</th><th>Email</th><th>Especialidad Solicitada</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="bodySolEsp"><tr><td colspan="6" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── PACIENTES ──────────────────────────────────────── -->
+    <section class="section" id="sec-pacientes">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar por nombre o CI..." oninput="filtrarTabla(this,'tablaPacientes')">
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaPacientes">
+                <thead><tr><th>CI</th><th>Nombre completo</th><th>Teléfono</th><th>Fecha Nac.</th><th>Fichas</th><th>Acciones</th></tr></thead>
+                <tbody id="bodyPacientes"><tr><td colspan="6" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+        <div class="modal-overlay" id="modalHistorialPaciente">
+            <div class="modal modal-lg">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">📁</span>
+                        <div><h3 id="historialNombre">Historial</h3><p class="modal-subtitle" id="historialCI"></p></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalHistorialPaciente')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <table class="data-table">
+                        <thead><tr><th>Fecha</th><th>Especialidad</th><th>Médico</th><th>Estado</th></tr></thead>
+                        <tbody id="bodyHistorial"><tr><td colspan="4" class="table-loading">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer"><button class="btn-secondary" onclick="cerrarModal('modalHistorialPaciente')">Cerrar</button></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FICHAS DEL DÍA ─────────────────────────────────── -->
+    <section class="section" id="sec-fichas">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar..." oninput="filtrarTabla(this,'tablaFichas')">
+            <select class="filter-select" id="filtroEspecialidad" onchange="cargarFichas()"><option value="">Todas las especialidades</option></select>
+            <select class="filter-select" id="filtroEstado" onchange="cargarFichas()">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_atencion">En atención</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+            </select>
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaFichas">
+                <thead><tr><th>Turno</th><th>Paciente</th><th>Especialidad</th><th>Médico</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="bodyFichas"><tr><td colspan="6" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── ESPECIALIDADES ─────────────────────────────────── -->
+    <section class="section" id="sec-especialidades">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar especialidad..." oninput="filtrarTabla(this,'tablaEspecialidades')">
+            <button class="btn-primary" onclick="abrirModalEspecialidad()">+ Nueva Especialidad</button>
+            <button class="btn-secondary" onclick="generarCuposHoy()" id="btnGenerarCupos">🔄 Generar cupos de hoy</button>
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaEspecialidades">
+                <thead><tr><th>Especialidad</th><th>Descripción</th><th>Médicos</th><th>Cupo fijo/día</th><th>Usados hoy</th><th>Disponibles</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="bodyEspecialidades"><tr><td colspan="8" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+
+        <!-- Modal crear/editar especialidad -->
+        <div class="modal-overlay" id="modalEspecialidad">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">🏷️</span>
+                        <div><h3 id="tituloModalEsp">Nueva Especialidad</h3>
+                             <p class="modal-subtitle">Estará disponible para los médicos al solicitar</p></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalEspecialidad')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="espId">
+                    <div class="field-group">
+                        <label class="field-label">Nombre <span class="field-required">*</span></label>
+                        <input class="field-input" type="text" id="espNombre" placeholder="Ej: Cardiología">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Descripción <span class="field-required">*</span></label>
+                        <input class="field-input" type="text" id="espDescripcion" placeholder="Ej: Especialidad del corazón y sistema circulatorio">
+                    </div>
+                    <p class="modal-msg" id="msgEspecialidad"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalEspecialidad')">Cancelar</button>
+                    <button class="btn-primary" id="btnGuardarEsp" onclick="guardarEspecialidad()">Crear Especialidad</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── BLOQUEADOS ─────────────────────────────────────── -->
+    <section class="section" id="sec-bloqueados">
+        <div class="panel">
+            <div class="panel-header"><h2 class="panel-title">Usuarios Bloqueados</h2></div>
+            <table class="data-table">
+                <thead><tr><th>Email</th><th>Rol</th><th>Intentos</th><th>Fecha Bloqueo</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaBloqueados"><tr><td colspan="5" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── AUDITORÍA ──────────────────────────────────────── -->
+    <section class="section" id="sec-auditoria">
+        <div class="section-toolbar">
+            <input class="search-input" type="text" placeholder="🔍 Buscar..." oninput="filtrarTabla(this,'tablaAuditoria')">
+        </div>
+        <div class="panel">
+            <table class="data-table" id="tablaAuditoria">
+                <thead><tr><th>Usuario</th><th>Acción</th><th>Fecha</th></tr></thead>
+                <tbody id="bodyAuditoria"><tr><td colspan="3" class="table-loading">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── HORARIOS MÉDICOS (Admin) ───────────────────────────────── -->
+    <section class="section" id="sec-horarios_medicos">
+        <div class="section-toolbar">
+            <select class="filter-select" id="filtroMedicoHorario" onchange="filtrarHorariosPorMedico()">
+                <option value="">Todos los médicos</option>
+            </select>
+            <button class="btn-primary" onclick="abrirModalAsignarHorario()">+ Asignar Horario</button>
+        </div>
+
+        <!-- Vista semana -->
+        <div class="horarios-week-container" id="horariosWeekContainer">
+            <div class="horarios-week-grid" id="horariosWeekGrid">
+                <div class="table-loading" style="grid-column:1/-1;padding:40px;text-align:center">Cargando horarios...</div>
+            </div>
+        </div>
+
+        <!-- Lista de médicos sin horario -->
+        <div id="medicosSinHorario" style="margin-top:16px;display:none">
+            <div class="panel" style="padding:16px">
+                <h4 style="margin:0 0 10px;font-size:0.85rem;color:var(--text-muted)">Médicos sin horario asignado</h4>
+                <div id="listaSinHorario" class="medicos-sin-horario-list"></div>
+            </div>
+        </div>
+
+        <!-- Modal asignar/editar horario -->
+        <div class="modal-overlay" id="modalAsignarHorario">
+            <div class="modal modal-sm">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">🗓️</span>
+                        <div><h3 id="tituloModalHorarioAdmin">Asignar Horario</h3>
+                             <p class="modal-subtitle" id="subtituloModalHorarioAdmin">Definir día y horario de atención</p></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalAsignarHorario')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="horarioAdminId">
+                    <input type="hidden" id="horarioAdminMedicoId">
+                    <div class="field-group" id="campoMedicoHorario">
+                        <label class="field-label">Médico <span class="field-required">*</span></label>
+                        <select class="field-input" id="horarioAdminMedicoSelect">
+                            <option value="">Seleccionar médico...</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Día de la semana <span class="field-required">*</span></label>
+                        <select class="field-input" id="horarioAdminDia">
+                            <option value="">Seleccionar día...</option>
+                            <option value="lunes">Lunes</option>
+                            <option value="martes">Martes</option>
+                            <option value="miercoles">Miércoles</option>
+                            <option value="jueves">Jueves</option>
+                            <option value="viernes">Viernes</option>
+                            <option value="sabado">Sábado</option>
+                            <option value="domingo">Domingo</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                        <div class="field-group">
+                            <label class="field-label">Hora inicio <span class="field-required">*</span></label>
+                            <input class="field-input" type="time" id="horarioAdminInicio">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Hora fin <span class="field-required">*</span></label>
+                            <input class="field-input" type="time" id="horarioAdminFin">
+                        </div>
+                    </div>
+                    <p class="modal-msg" id="msgHorarioAdmin"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalAsignarHorario')">Cancelar</button>
+                    <button class="btn-primary" id="btnGuardarHorarioAdmin" onclick="guardarHorarioAdmin()">Guardar Horario</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal crear agenda directa -->
+        <div class="modal-overlay" id="modalCrearAgendaAdmin">
+            <div class="modal modal-sm">
+                <div class="modal-header">
+                    <div class="modal-header-info">
+                        <span class="modal-icon">📋</span>
+                        <div><h3 id="tituloCrearAgendaAdmin">Crear Agenda</h3>
+                             <p class="modal-subtitle" id="subtituloCrearAgendaAdmin">—</p></div>
+                    </div>
+                    <button class="modal-close" onclick="cerrarModal('modalCrearAgendaAdmin')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="agendaAdminMedicoId">
+                    <input type="hidden" id="agendaAdminDia">
+                    <div class="field-group">
+                        <label class="field-label">Fecha <span class="field-required">*</span></label>
+                        <input class="field-input" type="date" id="agendaAdminFecha"
+                               onchange="onFechaAgendaAdminChange()">
+                        <span class="field-hint" id="hintFechaAgendaAdmin"></span>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Especialidad <span class="field-required">*</span></label>
+                        <select class="field-input" id="agendaAdminEspecialidad">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                        <div class="field-group">
+                            <label class="field-label">Hora inicio</label>
+                            <input class="field-input" type="time" id="agendaAdminInicio" readonly>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Hora fin</label>
+                            <input class="field-input" type="time" id="agendaAdminFin" readonly>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Turno</label>
+                        <input class="field-input" type="text" id="agendaAdminTurno" readonly style="text-transform:capitalize">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Cupos <span class="field-required">*</span></label>
+                        <input class="field-input" type="number" id="agendaAdminCupos"
+                               min="1" max="100" placeholder="Ej: 20">
+                    </div>
+                    <p class="modal-msg" id="msgCrearAgendaAdmin"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="cerrarModal('modalCrearAgendaAdmin')">Cancelar</button>
+                    <button class="btn-primary" id="btnCrearAgendaAdmin" onclick="guardarAgendaAdmin()">Crear Agenda</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODALES GLOBALES (fuera del <main> para evitar conflictos)
+     ══════════════════════════════════════════════════════════════ -->
+
+<!-- ✅ Modal detalle médico — ÚNICO, con los IDs correctos que usa el JS -->
+<div class="modal-overlay" id="modalDetalleMedico">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <div class="modal-header-info">
+                <span class="modal-icon">👨‍⚕️</span>
+                <div>
+                    <h3 id="detalleMedicoNombre">Dr. —</h3>
+                    <p class="modal-subtitle" id="detalleMedicoEsp">—</p>
+                </div>
+            </div>
+            <button class="modal-close" onclick="cerrarModal('modalDetalleMedico')">✕</button>
+        </div>
+        <div class="modal-body" style="padding:0">
+            <!-- Info básica -->
+            <div id="detalleMedicoInfo" style="padding:20px 24px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:0.84rem"></div>
+
+            <!-- Stats hoy -->
+            <div style="padding:16px 24px;border-bottom:1px solid var(--border)">
+                <p style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:10px">📊 Resumen de Hoy</p>
+                <div id="detalleMedicoStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="detalle-tabs">
+                <button class="detalle-tab active" onclick="cambiarTabDetalle('agendas',this)">📅 Agendas</button>
+                <button class="detalle-tab" onclick="cambiarTabDetalle('contrato',this)">📋 Contrato</button>
+                <button class="detalle-tab" onclick="cambiarTabDetalle('auditoria',this)">🔍 Actividad</button>
+            </div>
+
+            <!-- Tab: Agendas -->
+            <div class="detalle-tab-panel active" id="tabPanelAgendas" style="padding:16px 24px">
+                <table class="data-table">
+                    <thead><tr><th>Fecha</th><th>Turno</th><th>Especialidad</th><th>Cupos</th><th>Estado</th><th>Acción</th></tr></thead>
+                    <tbody id="detalleMedicoAgendas"><tr><td colspan="6" class="table-loading">—</td></tr></tbody>
+                </table>
+            </div>
+
+            <!-- Tab: Contrato -->
+            <div class="detalle-tab-panel" id="tabPanelContrato" style="padding:20px 24px;display:none">
+                <!-- Vista contrato activo -->
+                <div id="contratoActualWrap">
+                    <div id="contratoActualInfo" class="contrato-actual-info">
+                        <div class="table-loading" style="padding:20px;text-align:center">Cargando contrato...</div>
+                    </div>
+                    <div style="margin-top:12px;text-align:right">
+                        <button class="btn-primary btn-sm" onclick="mostrarFormContrato()">
+                            ✏️ Definir / Actualizar Contrato
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario contrato -->
+                <div id="contratoFormWrap" style="display:none">
+                    <div class="field-group">
+                        <label class="field-label">Especialidad <span class="field-required">*</span></label>
+                        <select class="field-input" id="contratoEsp">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                        <div class="field-group">
+                            <label class="field-label">Fecha inicio <span class="field-required">*</span></label>
+                            <input class="field-input" type="date" id="contratoFechaInicio">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Fecha fin <span class="field-required">*</span></label>
+                            <input class="field-input" type="date" id="contratoFechaFin">
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Días de atención <span class="field-required">*</span></label>
+                        <div class="dias-semana-checks" id="contratoDias">
+                            <label class="dia-check"><input type="checkbox" value="lunes"> Lunes</label>
+                            <label class="dia-check"><input type="checkbox" value="martes"> Martes</label>
+                            <label class="dia-check"><input type="checkbox" value="miercoles"> Miércoles</label>
+                            <label class="dia-check"><input type="checkbox" value="jueves"> Jueves</label>
+                            <label class="dia-check"><input type="checkbox" value="viernes"> Viernes</label>
+                            <label class="dia-check"><input type="checkbox" value="sabado"> Sábado</label>
+                            <label class="dia-check"><input type="checkbox" value="domingo"> Domingo</label>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                        <div class="field-group">
+                            <label class="field-label">Hora inicio <span class="field-required">*</span></label>
+                            <input class="field-input" type="time" id="contratoHoraInicio">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Hora fin <span class="field-required">*</span></label>
+                            <input class="field-input" type="time" id="contratoHoraFin">
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Observaciones</label>
+                        <textarea class="field-input" id="contratoObs" rows="2"
+                                  placeholder="Ej: Contrato semestral, incluye guardias..."></textarea>
+                    </div>
+                    <p class="modal-msg" id="msgContrato"></p>
+                    <div style="display:flex;gap:8px;margin-top:4px">
+                        <button class="btn-secondary btn-sm" onclick="ocultarFormContrato()">Cancelar</button>
+                        <button class="btn-primary btn-sm" onclick="guardarContrato()">💾 Guardar Contrato</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Auditoría -->
+            <div class="detalle-tab-panel" id="tabPanelAuditoria" style="padding:16px 24px;display:none">
+                <table class="data-table">
+                    <thead><tr><th>Fecha/Hora</th><th>Acción</th></tr></thead>
+                    <tbody id="detalleMedicoAuditoria"><tr><td colspan="2" class="table-loading">—</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="cerrarModal('modalDetalleMedico')">Cerrar</button>
+            <button id="btnToggleEstadoMedico" class="btn-sm btn-danger" style="margin-left:auto">—</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal configurar cupo -->
+<div class="modal-overlay" id="modalCupo">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <div class="modal-header-info">
+                <span class="modal-icon">🪑</span>
+                <div>
+                    <h3>Configurar Cupo Diario</h3>
+                    <p class="modal-subtitle" id="cupoEspNombre">—</p>
+                </div>
+            </div>
+            <button class="modal-close" onclick="cerrarModal('modalCupo')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="cupoEspId">
+            <div class="field-group">
+                <label class="field-label">Cupo máximo por día <span class="field-required">*</span></label>
+                <input class="field-input" type="number" id="cupoValor" min="1" max="200" placeholder="Ej: 20">
+                <span class="field-hint">Cantidad de pacientes por día para esta especialidad. Se aplicará cada día automáticamente.</span>
+            </div>
+            <p class="modal-msg" id="msgCupo"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="cerrarModal('modalCupo')">Cancelar</button>
+            <button class="btn-primary" onclick="guardarCupo()">Guardar Cupo</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal confirmación -->
+<div class="modal-overlay" id="modalConfirm">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3 id="confirmTitle">¿Confirmar?</h3>
+            <button class="modal-close" onclick="cerrarModal('modalConfirm')">✕</button>
+        </div>
+        <div class="modal-body"><p id="confirmMsg" style="font-size:.9rem;color:var(--text-muted);line-height:1.6"></p></div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="cerrarModal('modalConfirm')">Cancelar</button>
+            <button class="btn-primary" id="confirmBtn">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../js/dashboard_admin.js"></script>
+</body>
+</html>

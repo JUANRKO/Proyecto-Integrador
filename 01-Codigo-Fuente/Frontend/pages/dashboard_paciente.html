@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Panel — Hospital de Clínicas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/dashboard_paciente.css">
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="bg-grid"></div>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <img src="/Frontend/images/logo.jpg" alt="Logo" class="sidebar-logo">
+        <div>
+            <span class="sidebar-title">Hospital de Clínicas</span>
+            <span class="sidebar-role">Portal Paciente</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <p class="nav-section-label">Principal</p>
+        <ul>
+            <li class="nav-item active" data-section="inicio" onclick="mostrarSeccion('inicio', this)">
+                <span class="nav-icon">🏠</span> Inicio
+            </li>
+            <li class="nav-item" data-section="solicitar" onclick="mostrarSeccion('solicitar', this)">
+                <span class="nav-icon">📋</span> Solicitar Ficha
+            </li>
+        </ul>
+        <p class="nav-section-label">Historial</p>
+        <ul>
+            <li class="nav-item" data-section="mis-fichas" onclick="mostrarSeccion('mis-fichas', this)">
+                <span class="nav-icon">📁</span> Mis Fichas
+            </li>
+            <li class="nav-item" data-section="familiares" onclick="mostrarSeccion('familiares', this)">
+                <span class="nav-icon">👨‍👩‍👧</span> Fichas Familiares
+            </li>
+        </ul>
+        <p class="nav-section-label">Cuenta</p>
+        <ul>
+            <li class="nav-item" data-section="perfil" onclick="mostrarSeccion('perfil', this)">
+                <span class="nav-icon">👤</span> Mi Perfil
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="user-avatar" id="userAvatar">P</div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Paciente</span>
+                <span class="user-tag">Cuenta activa</span>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="cerrarSesion()">⏻ Salir</button>
+    </div>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+            <div>
+                <h1 class="page-title" id="pageTitle">Inicio</h1>
+                <p class="page-date" id="pageDate"></p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-status"><span class="status-dot"></span> En línea</span>
+        </div>
+    </div>
+
+    <!-- ── SECCIÓN: INICIO ── -->
+    <section class="section active" id="sec-inicio">
+
+        <div class="bienvenida">
+            <div class="bienvenida-text">
+                <h2 class="bienvenida-titulo">Bienvenido, <span class="accent" id="nombreBienvenida">—</span> 👋</h2>
+                <p class="bienvenida-desc">Desde aquí puedes solicitar fichas, ver tu historial y gestionar tus familiares.</p>
+            </div>
+            <button class="btn-solicitar-hero" onclick="mostrarSeccion('solicitar', document.querySelector('[data-section=solicitar]'))">
+                📋 Solicitar ficha ahora
+            </button>
+        </div>
+
+        <!-- Alertas de cupos bajos -->
+        <div class="alertas-cupos" id="alertasCupos"></div>
+
+        <!-- Stats rápidos -->
+        <div class="stats-grid">
+            <div class="stat-card" style="--accent:#2DD4BF">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-label">Mis fichas activas</span>
+                    <span class="stat-value" id="statFichasActivas">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#60A5FA">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-label">Consultas atendidas</span>
+                    <span class="stat-value" id="statAtendidas">—</span>
+                </div>
+            </div>
+            <div class="stat-card" style="--accent:#A78BFA">
+                <div class="stat-icon">👨‍👩‍👧</div>
+                <div class="stat-info">
+                    <span class="stat-label">Familiares registrados</span>
+                    <span class="stat-value" id="statFamiliares">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximas fichas -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Próximas citas</h2>
+                <button class="btn-link" onclick="mostrarSeccion('mis-fichas', document.querySelector('[data-section=mis-fichas]'))">Ver todas →</button>
+            </div>
+            <div id="proximasFichas">
+                <div class="empty-state">Cargando...</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ── SECCIÓN: SOLICITAR FICHA ── -->
+    <section class="section" id="sec-solicitar">
+
+        <!-- Paso 0: ¿Para quién? -->
+        <div id="paso0" class="paso-quien">
+            <div class="paso-header">
+                <h2 class="paso-titulo">¿Para quién es la ficha?</h2>
+                <p class="paso-desc">Elige si la consulta es para ti o para un familiar.</p>
+            </div>
+            <div class="quien-cards">
+                <div class="quien-card" onclick="elegirParaQuien('personal')">
+                    <div class="quien-icon">👤</div>
+                    <h3>Para mí</h3>
+                    <p>Usaré mis datos registrados automáticamente.</p>
+                </div>
+                <div class="quien-card" onclick="elegirParaQuien('familiar')">
+                    <div class="quien-icon">👨‍👩‍👧</div>
+                    <h3>Para un familiar</h3>
+                    <p>Registraré los datos del familiar o lo buscaré por CI.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 0b: Datos del familiar -->
+        <div id="paso0b" class="paso-familiar" hidden>
+            <button class="btn-back-step" onclick="volverPaso0()">← Volver</button>
+            <h2 class="paso-titulo">Datos del familiar</h2>
+            <p class="paso-desc">Ingresa el CI del familiar para buscarlo o registrarlo.</p>
+
+            <div class="buscar-ci">
+                <div class="field-group">
+                    <label class="field-label">CI del familiar</label>
+                    <div class="ci-search-row">
+                        <input class="field-input" type="text" id="familiar_ci" placeholder="12345678">
+                        <button class="btn-buscar" onclick="buscarFamiliar()">Buscar</button>
+                    </div>
+                </div>
+                <div id="familiar_resultado" hidden></div>
+            </div>
+
+            <!-- Formulario familiar (si no existe) -->
+            <div id="familiar_form" hidden>
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label">Nombre(s) *</label>
+                        <input class="field-input" type="text" id="fam_nombre" placeholder="Juan">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Ap. Paterno *</label>
+                        <input class="field-input" type="text" id="fam_ap_paterno" placeholder="Pérez">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label">Ap. Materno *</label>
+                        <input class="field-input" type="text" id="fam_ap_materno" placeholder="López">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Teléfono *</label>
+                        <input class="field-input" type="tel" id="fam_telefono" placeholder="70000000">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label">Fecha de nacimiento *</label>
+                        <input class="field-input" type="date" id="fam_fecha_nac">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Parentesco *</label>
+                        <select class="field-input" id="fam_parentesco">
+                            <option value="" disabled selected>Seleccionar</option>
+                            <option>Hijo/a</option>
+                            <option>Esposo/a</option>
+                            <option>Padre</option>
+                            <option>Madre</option>
+                            <option>Hermano/a</option>
+                            <option>Otro</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="msgFamiliar" class="form-msg"></div>
+                <button class="btn-primary" onclick="confirmarFamiliar()">Confirmar familiar →</button>
+            </div>
+        </div>
+
+        <!-- Paso 1: Especialidades -->
+        <div id="paso1Paciente" hidden>
+            <button class="btn-back-step" onclick="volverPaso0()">← Cambiar</button>
+            <div class="paso-header">
+                <div class="step-badge">Paso 1</div>
+                <h2 class="paso-titulo">Elige una <span class="accent">especialidad</span></h2>
+            </div>
+            <div class="search-bar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input type="text" id="searchEsp2" placeholder="Buscar especialidad..." oninput="filtrarEsp2(this.value)">
+            </div>
+            <div class="esp-grid" id="espGrid2"></div>
+        </div>
+
+        <!-- Paso 2: Fechas -->
+        <div id="paso2Paciente" hidden>
+            <button class="btn-back-step" onclick="volverPaso1Paciente()">← Cambiar especialidad</button>
+            <div class="paso-header">
+                <div class="step-badge">Paso 2</div>
+                <h2 class="paso-titulo" id="tituloEsp2">Fechas disponibles</h2>
+            </div>
+            <div class="fechas-grid" id="fechasGrid2"></div>
+            <div class="cupo-detalle" id="cupoDetalle2" hidden>
+                <div class="detalle-card">
+                    <div class="detalle-header">
+                        <h3 class="detalle-titulo">Detalle de la consulta</h3>
+                        <span class="detalle-fecha" id="detalleFecha2"></span>
+                    </div>
+                    <div class="detalle-body">
+                        <div class="detalle-item">
+                            <span class="detalle-label">Especialidad</span>
+                            <span class="detalle-valor" id="detalleEsp2"></span>
+                        </div>
+                        <div class="detalle-item">
+                            <span class="detalle-label">Médico</span>
+                            <span class="detalle-valor" id="detalleMedico2"></span>
+                        </div>
+                        <div class="detalle-item">
+                            <span class="detalle-label">Cupos libres</span>
+                            <span class="detalle-valor" id="detalleCupos2"></span>
+                        </div>
+                        <div class="detalle-item">
+                            <span class="detalle-label">Tu turno</span>
+                            <span class="detalle-valor detalle-turno" id="detalleTurno2"></span>
+                        </div>
+                    </div>
+                    <div id="paciente-para-quien" class="para-quien-badge"></div>
+                    <button class="btn-reservar" onclick="confirmarReservaCuenta()">
+                        📋 Confirmar reserva
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ── SECCIÓN: MIS FICHAS ── -->
+    <section class="section" id="sec-mis-fichas">
+        <div class="section-toolbar">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filtrarMisFichas('todas', this)">Todas</button>
+                <button class="filter-tab" onclick="filtrarMisFichas('pendiente', this)">Pendientes</button>
+                <button class="filter-tab" onclick="filtrarMisFichas('pre-asignada', this)">Controles pre-asignados</button>
+                <button class="filter-tab" onclick="filtrarMisFichas('atendido', this)">Atendidas</button>
+                <button class="filter-tab" onclick="filtrarMisFichas('cancelado', this)">Canceladas</button>
+            </div>
+        </div>
+        <div id="listaMisFichas">
+            <div class="empty-state">Cargando...</div>
+        </div>
+    </section>
+
+    <!-- ── SECCIÓN: FAMILIARES ── -->
+    <section class="section" id="sec-familiares">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Fichas de familiares</h2>
+            </div>
+            <div id="listaFichasFamiliares">
+                <div class="empty-state">Cargando...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── SECCIÓN: PERFIL ── -->
+    <section class="section" id="sec-perfil">
+        <div class="panel" style="max-width:580px">
+            <div class="panel-header">
+                <h2 class="panel-title">Mi Perfil</h2>
+            </div>
+            <div class="perfil-body" id="perfilBody">
+                <div class="empty-state">Cargando...</div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════
+     MODAL: CAMBIAR FECHA
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalCambiarFecha">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h3 class="modal-title">Cambiar fecha de ficha</h3>
+                <p class="modal-subtitle">Solo puedes cambiar con 48h de anticipación · 1 cambio por ficha</p>
+            </div>
+            <button class="modal-close" onclick="cerrarModal('modalCambiarFecha')">✕</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-info" id="infoFichaCambiar"></p>
+            <div class="fechas-grid" id="fechasCambio" style="margin-top:16px"></div>
+            <div id="msgCambiarFecha" class="form-msg"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal éxito -->
+<div class="modal-overlay" id="modalExito">
+    <div class="modal modal-exito">
+        <div class="exito-icon">✓</div>
+        <h3 class="exito-title" id="exitoTitle">¡Ficha reservada!</h3>
+        <p class="exito-desc" id="exitoDesc"></p>
+        <div class="exito-detalle" id="exitoDetalle"></div>
+        <button class="btn-primary" onclick="cerrarExito()">Entendido</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/dashboard_paciente.js"></script>
+</body>
+</html>
